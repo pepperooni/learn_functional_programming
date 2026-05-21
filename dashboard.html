@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FP-First Solution Architecture Learning Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-phase-1: #8B5CF6;
+            --color-phase-2: #EC4899;
+            --color-phase-3: #F59E0B;
+            --color-phase-4: #10B981;
+            --color-phase-5: #3B82F6;
+            --color-bg: #FAFAFA;
+            --color-card: #FFFFFF;
+            --color-text: #1F2937;
+            --color-text-muted: #6B7280;
+            --color-border: #E5E7EB;
+            --color-success: #10B981;
+            --color-warning: #F59E0B;
+            --color-error: #EF4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--color-card);
+            border-right: 1px solid var(--color-border);
+            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .sidebar h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--color-text-muted);
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .sidebar h3:first-child {
+            margin-top: 0;
+        }
+
+        .nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 10px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--color-text);
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover {
+            background-color: var(--color-bg);
+        }
+
+        .nav-link.active {
+            background-color: var(--color-bg);
+            border-color: var(--color-border);
+            font-weight: 600;
+        }
+
+        .nav-badge {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px 60px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--color-text-muted);
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        .view-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--color-border);
+            background: var(--color-card);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .view-btn:hover {
+            border-color: var(--color-text);
+        }
+
+        .view-btn.active {
+            background: var(--color-text);
+            color: white;
+            border-color: var(--color-text);
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 32px;
+            background: var(--color-card);
+            padding: 16px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .progress-label {
+            font-weight: 600;
+        }
+
+        .progress-percent {
+            color: var(--color-text-muted);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--color-border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-success);
+            transition: width 0.3s ease;
+        }
+
+        /* Sections & Cards */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--color-text-muted);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .card-header:hover {
+            background-color: var(--color-bg);
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        .card-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .card-toggle {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: var(--color-text-muted);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .card-content.expanded {
+            max-height: 2000px;
+        }
+
+        .card-body {
+            padding: 20px;
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text);
+            line-height: 1.7;
+        }
+
+        .card-body p {
+            margin-bottom: 12px;
+        }
+
+        .card-body ul, .card-body ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .card-body li {
+            margin-bottom: 8px;
+        }
+
+        .card-body code {
+            background: var(--color-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+        }
+
+        .card-body pre {
+            background: var(--color-bg);
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .card-body pre code {
+            background: none;
+            padding: 0;
+        }
+
+        /* References */
+        .references {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .references h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .reference-item {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: var(--color-bg);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .reference-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--color-border);
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 4px;
+        }
+
+        .reference-badge.book {
+            background: #E0E7FF;
+            color: #4F46E5;
+        }
+
+        .reference-badge.paper {
+            background: #F3E8FF;
+            color: #7C3AED;
+        }
+
+        .reference-badge.blog {
+            background: #DBEAFE;
+            color: #0284C7;
+        }
+
+        .reference-badge.read-first {
+            background: #FECACA;
+            color: #DC2626;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .reference-link {
+            color: #0284C7;
+            text-decoration: none;
+            margin-left: 8px;
+        }
+
+        .reference-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Tabs for language view */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--color-text-muted);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--color-text);
+        }
+
+        .tab.active {
+            color: var(--color-text);
+            border-bottom-color: var(--color-text);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Search */
+        .search-box {
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .search-input::placeholder {
+            color: var(--color-text-muted);
+        }
+
+        .search-results {
+            display: grid;
+            gap: 16px;
+        }
+
+        /* Info boxes */
+        .info-box {
+            background: #F0F9FF;
+            border-left: 4px solid #0284C7;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 12px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #0C4A6E;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main {
+                padding: 30px 40px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .view-selector {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+                padding: 16px;
+            }
+
+            .sidebar h3 {
+                margin-top: 16px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+
+            .card-title {
+                font-size: 14px;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar, .view-selector, .card-toggle, .checkbox {
+                display: none;
+            }
+
+            .card-content {
+                max-height: none;
+            }
+
+            .main {
+                padding: 0;
+            }
+
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Hidden content */
+        .hidden {
+            display: none;
+        }
+
+        /* Badge styles */
+        .week-badge {
+            padding: 4px 8px;
+            background: var(--color-text-muted);
+            color: white;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .difficulty-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .difficulty-badge.beginner {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .difficulty-badge.intermediate {
+            background: #FEF08A;
+            color: #854D0E;
+        }
+
+        .difficulty-badge.advanced {
+            background: #FECACA;
+            color: #7F1D1D;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div>
+                <h3>Navigation</h3>
+                <div class="nav-group">
+                    <button class="nav-link active" onclick="setView('overview')">📊 Overview</button>
+                    <button class="nav-link" onclick="setView('phases')">📅 By Phase</button>
+                    <button class="nav-link" onclick="setView('patterns')">🎯 By Pattern</button>
+                    <button class="nav-link" onclick="setView('languages')">💻 By Language</button>
+                    <button class="nav-link" onclick="setView('search')">🔍 Search</button>
+                </div>
+            </div>
+
+            <h3>Progress</h3>
+            <div id="sidebarProgress" style="font-size: 13px; color: var(--color-text-muted);">
+                <div style="margin-bottom: 8px;">
+                    <strong>Overall:</strong> <span id="overallPercent">0%</span>
+                </div>
+                <div id="phaseProgress"></div>
+            </div>
+
+            <h3>Quick Stats</h3>
+            <div style="font-size: 13px; color: var(--color-text-muted);">
+                <div style="margin-bottom: 8px;">Completed: <strong id="completedCount">0</strong>/30 weeks</div>
+                <div style="margin-bottom: 8px;">Topics: <strong id="topicCount">5</strong></div>
+                <div style="margin-bottom: 8px;">Languages: <strong id="languageCount">6</strong></div>
+            </div>
+
+            <h3>Actions</h3>
+            <div class="nav-group">
+                <button class="nav-link" onclick="exportProgress()" style="color: var(--color-success);">📥 Export Progress</button>
+                <button class="nav-link" onclick="resetProgress()" style="color: var(--color-error);">🔄 Reset Progress</button>
+                <button class="nav-link" onclick="window.print()">🖨️ Print</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Header -->
+            <div class="header">
+                <div>
+                    <h1>FP-First Learning Dashboard</h1>
+                    <p>30-week journey through functional programming architecture principles</p>
+                </div>
+                <div class="view-selector" id="viewSelector">
+                    <button class="view-btn active" onclick="setView('overview')">Overview</button>
+                    <button class="view-btn" onclick="setView('phases')">Phases</button>
+                    <button class="view-btn" onclick="setView('patterns')">Patterns</button>
+                    <button class="view-btn" onclick="setView('languages')">Languages</button>
+                    <button class="view-btn" onclick="setView('search')">Search</button>
+                </div>
+            </div>
+
+            <!-- Overview View -->
+            <div id="overview-view" class="view-content">
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <span class="progress-label">Overall Progress</span>
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 32px;">
+                    <div class="card">
+                        <div class="card-body">
+                            <div style="font-size: 28px; margin-bottom: 8px;">📚</div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">5 Learning Phases</div>
+                            <div style="font-size: 13px; color: var(--color-text-muted);">FP foundations → architecture patterns → language tours → decision frameworks → platform design</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div style="font-size: 28px; margin-bottom: 8px;">🎯</div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">5 Core Patterns</div>
+                            <div style="font-size: 13px; color: var(--color-text-muted);">Domain modeling, errors, events, contracts, streams</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div style="font-size: 28px; margin-bottom: 8px;">💻</div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">6 Languages</div>
+                            <div style="font-size: 13px; color: var(--color-text-muted);">Haskell, Go, Scala, Rust, TypeScript, Python/Java</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">
+                        <div class="section-color" style="background: var(--color-phase-1);"></div>
+                        How to Use This Dashboard
+                    </div>
+                    <div class="info-box">
+                        <strong>Non-Linear Learning:</strong> This dashboard is organized by phases, patterns, and languages. You don't have to follow them in order—jump to what interests you or what solves your immediate architectural challenge.
+                    </div>
+                    <div class="info-box">
+                        <strong>Timeline is Flexible:</strong> The suggested weeks are indicative. Skip ahead if you're already familiar with a topic, or spend extra time where you need depth.
+                    </div>
+                    <div class="info-box">
+                        <strong>Progress Tracking:</strong> Check off weeks and topics as you complete them. Your progress is saved locally (in progress.json).
+                    </div>
+                    <div class="info-box">
+                        <strong>References:</strong> Embedded links to books, papers, and blogs are organized by topic. Look for 📖 Books | 📄 Papers | 🔗 Blogs badges.
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">
+                        <div class="section-color" style="background: var(--color-phase-2);"></div>
+                        Getting Started
+                    </div>
+                    <ol style="margin-left: 20px; line-height: 1.8;">
+                        <li>Choose a view: <strong>By Phase</strong> for structured learning, <strong>By Pattern</strong> to focus on specific topics, or <strong>By Language</strong> to compare implementations.</li>
+                        <li>Start with a topic that resonates with your current work—no need to follow the suggested timeline.</li>
+                        <li>Check off sections as you complete them. Progress is saved automatically.</li>
+                        <li>Use the search function to find specific topics quickly.</li>
+                        <li>Click on reference links to go deeper—each section includes curated books, papers, and blogs.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Phases View -->
+            <div id="phases-view" class="view-content hidden">
+                <div id="phasesContent"></div>
+            </div>
+
+            <!-- Patterns View -->
+            <div id="patterns-view" class="view-content hidden">
+                <div id="patternsContent"></div>
+            </div>
+
+            <!-- Languages View -->
+            <div id="languages-view" class="view-content hidden">
+                <div id="languagesContent"></div>
+            </div>
+
+            <!-- Search View -->
+            <div id="search-view" class="view-content hidden">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search by keyword, pattern, difficulty..." oninput="performSearch(this.value)">
+                </div>
+                <div id="searchResults" class="search-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure with learning plan content
+        const curriculum = {
+            phases: [
+                {
+                    id: 'phase1',
+                    name: 'Phase 1: FP Foundations as Architecture',
+                    description: 'Learn why FP matters architecturally, not just syntactically',
+                    color: 'var(--color-phase-1)',
+                    weeks: [
+                        {
+                            id: 'week1-2',
+                            title: 'Week 1-2: The Philosophy',
+                            difficulty: 'beginner',
+                            topics: ['Pure functions', 'Immutability', 'Composition over inheritance', 'Data transformation pipelines'],
+                            description: `Understand why FP matters for testing, parallelization, and distributed systems.
+
+- **Pure functions**: Why they matter for testing, parallelization, caching and how they change your architecture's coupling
+- **Immutability**: Why it prevents entire categories of bugs in distributed systems
+- **Composition over inheritance**: The architectural shift and how it scales to service-level design
+- **Data transformation pipelines**: Why they're the modern default (from ETL to event streaming to microservices)
+
+Deliverable: You can explain why Uber chose Go (simplicity + concurrency primitives) vs why financial systems use Haskell (type safety) using FP reasoning.`,
+                            references: [
+                                { type: 'book', title: 'Grokking Simplicity', author: 'Will Byrd', url: 'https://www.manning.com/books/grokking-simplicity', readFirst: true, summary: 'Architecture thinking with functional programming, focused on practical design patterns' }
+                            ]
+                        },
+                        {
+                            id: 'week3-4',
+                            title: 'Week 3-4: FP\'s Relationship to System Design',
+                            difficulty: 'intermediate',
+                            topics: ['Immutable data structures', 'ADTs', 'Effects as first-class values', 'Referential transparency'],
+                            description: `Study seminal papers and books on core FP concepts applied to systems.
+
+- **Immutable data structures** → How they enable distributed eventual consistency
+- **Algebraic Data Types (ADTs)** → How they make illegal states unrepresentable
+- **Effects as first-class values** → How they enable testability and composition
+- **Referential transparency** → Why it enables reasoning about systems at scale
+
+Deliverable: You understand that "FP" at the architecture level means making implicit things explicit (effects, errors, dependencies, state).`,
+                            references: [
+                                { type: 'book', title: 'Domain Modeling Made Functional', author: 'Scott Wlaschin', url: 'https://www.bookshop.org/books/domain-modeling-made-functional-tackle-software-complexity-with-domain-driven-design-and-f/9781680502549', readFirst: true, summary: 'Master ADTs and type-driven domain modeling across languages' },
+                                { type: 'book', title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', url: 'https://www.bookshop.org/books/designing-data-intensive-applications-the-big-ideas-behind-reliable-scalable-and-maintainable-s/9781449373320', readFirst: true, summary: 'Chapter 4-7 on encoding, serialization, and schema evolution' }
+                            ]
+                        },
+                        {
+                            id: 'week5-6',
+                            title: 'Week 5-6: Seeing Patterns Across Languages',
+                            difficulty: 'intermediate',
+                            topics: ['Dependency injection', 'Language idioms', 'Pattern translation', 'Composition'],
+                            description: `Study the same architectural pattern in 3-4 languages. The principle is identical; the idioms differ.
+
+**Pattern: Dependency Injection via Composition**
+- How Haskell forces it (Reader monad)
+- How Go does it (interfaces + constructors)
+- How Scala does it (implicits/given)
+- How TypeScript does it (higher-order functions)
+
+Deliverable: You can sketch an architecture and say "Java team will use Spring beans, Go team will use higher-order functions, Python team will use dataclass factories—same architecture, different idioms."`,
+                            references: [
+                                { type: 'blog', title: 'Functional Options Pattern in Go', author: 'Dave Cheney', url: 'https://dave.cheney.net/2014/10/17/functional-options-pattern', summary: 'Master the functional options pattern for clean dependency injection in Go' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'phase2',
+                    name: 'Phase 2: Architectural Patterns Through FP Lens',
+                    description: 'Master 5 core patterns: domain modeling, errors, events, contracts, streams',
+                    color: 'var(--color-phase-2)',
+                    weeks: [
+                        {
+                            id: 'week7-8',
+                            title: 'Week 7-8: Domain Modeling',
+                            difficulty: 'intermediate',
+                            topics: ['ADTs', 'Type safety', 'Invalid state representation', 'Smart constructors'],
+                            description: `**FP Approach**: ADTs as your domain language.
+
+Instead of \`User\` class with optional fields → \`User = ValidUser | InvalidUser\`
+
+Why: Makes invalid states literally impossible to represent.
+
+**How Teams Implement This**:
+- **Haskell**: \`data User = ValidUser { id :: Int, email :: Email } | InvalidUser\`
+- **TypeScript**: Discriminated unions with tag fields
+- **Go**: Struct composition + explicit error returns
+- **Python**: Union types (3.10+) or discriminated unions with dataclasses
+
+**Architectural Impact**:
+- Fewer runtime errors
+- Clearer contracts between services
+- Type system as documentation
+
+Design Exercise: Design a user management bounded context. Get team proposals for implementations in different languages.`,
+                            references: [
+                                { type: 'book', title: 'Domain Modeling Made Functional', author: 'Scott Wlaschin', url: 'https://www.bookshop.org/books/domain-modeling-made-functional-tackle-software-complexity-with-domain-driven-design-and-f/9781680502549', readFirst: true, summary: 'Deep dive into ADT-based domain modeling and making illegal states unrepresentable' }
+                            ]
+                        },
+                        {
+                            id: 'week9-10',
+                            title: 'Week 9-10: Error Handling & Effects',
+                            difficulty: 'intermediate',
+                            topics: ['Result type', 'Error composition', 'Effect handling', 'Error recovery'],
+                            description: `**FP Approach**: Errors as values, not exceptions.
+
+\`Result<T, E>\` or \`Either<E, T>\` as the universal pattern.
+
+Why: You can compose error handling, test it, make it explicit.
+
+**Architectural Benefit**:
+- Circuit breakers become obvious (a failed effect is still a value)
+- Distributed transaction handling becomes composable
+- Testability without mocking (errors are just data)
+- Propagation semantics are explicit
+
+**Key Concepts**:
+- Monadic composition of errors
+- Short-circuiting vs. accumulating errors
+- Error recovery strategies
+
+Design Exercise: Design a payment processing pipeline with multiple failure modes. Teams implement with their error-handling idioms.`,
+                            references: [
+                                { type: 'paper', title: 'Error Handling in Go', url: 'https://golang.org/doc/effective_go#errors', summary: 'Go\'s pragmatic approach to error handling as values' }
+                            ]
+                        },
+                        {
+                            id: 'week11-12',
+                            title: 'Week 11-12: Event-Driven Architecture',
+                            difficulty: 'advanced',
+                            topics: ['Event sourcing', 'CQRS', 'Eventual consistency', 'Event versioning'],
+                            description: `**FP Foundations**: Events as immutable facts.
+
+Why event sourcing is actually FP applied to databases—separating command (what we want to do) from event (what happened).
+
+**Architectural Choices**:
+- Event bus topology (fan-out vs. request-reply)
+- Saga pattern (orchestration vs. choreography)
+- When to use vs. when it's overkill
+- Event versioning strategies
+
+**Key Concepts**:
+- Commands and queries as separate data flows
+- Event sourcing as the source of truth
+- Eventual consistency
+- Temporal queries
+
+Design Exercise: Design a multi-service order system. Teams choose their event bus technology (Kafka, RabbitMQ, NServiceBus, gRPC, etc.).`,
+                            references: [
+                                { type: 'blog', title: 'Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html', summary: 'Martin Fowler\'s comprehensive guide to event sourcing patterns' }
+                            ]
+                        },
+                        {
+                            id: 'week13-14',
+                            title: 'Week 13-14: Service Boundaries & Contracts',
+                            difficulty: 'intermediate',
+                            topics: ['Service design', 'API contracts', 'Type-driven design', 'Schema evolution'],
+                            description: `**FP Thinking**: Services as functions.
+
+Input (request) → Output (response) + Side effects.
+
+Why this forces clarity on what each service actually does.
+
+**API Design**:
+- GraphQL as a functional query language
+- OpenAPI/Protocol Buffers as type-driven contracts
+- Versioning strategies for compositional evolution
+- Schema as contract documentation
+
+**Key Concepts**:
+- Type-driven API design
+- Explicit vs. implicit versioning
+- Compositional API evolution
+
+Design Exercise: Design a platform with 5 services. Define contracts. Teams implement in different languages.`,
+                            references: [
+                                { type: 'blog', title: 'GraphQL Best Practices', url: 'https://graphql.org/learn/', summary: 'Learn GraphQL as functional API design' }
+                            ]
+                        },
+                        {
+                            id: 'week15-16',
+                            title: 'Week 15-16: Data Pipelines & Streams',
+                            difficulty: 'advanced',
+                            topics: ['Streaming', 'Lazy evaluation', 'Composition', 'Backpressure'],
+                            description: `**FP as the Native Paradigm**: Streams are lazy, composable, functional.
+
+Why: \`map\`, \`filter\`, \`fold\` are universal across all FP languages.
+
+**Architectural Patterns**:
+- Lambda (batch + speed layer) vs. Kappa (stream-only)
+- When pure streaming, when you need micro-batching
+- Exactly-once semantics
+
+**Key Concepts**:
+- Lazy evaluation and composition
+- Windowing and aggregation
+- Backpressure handling
+- State management in streams
+
+Design Exercise: Design a real-time analytics pipeline. Propose language choices based on FP fit.`,
+                            references: [
+                                { type: 'blog', title: 'The Lambda Architecture', url: 'https://lambda.sh/', summary: 'Understanding batch and speed layers in modern data systems' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'phase3',
+                    name: 'Phase 3: Language Tours',
+                    description: 'Become conversant in 6 languages through the FP lens',
+                    color: 'var(--color-phase-3)',
+                    weeks: [
+                        { id: 'week17', title: 'Week 17: Haskell (The Purest Form)', difficulty: 'advanced', topics: ['Type system', 'Monadic effects', 'Purity', 'Performance trade-offs'], description: 'Study Haskell\'s pure type system, monadic effects, and when purity is worth the cost.' },
+                        { id: 'week18', title: 'Week 18: Go (Pragmatic Functional)', difficulty: 'intermediate', topics: ['First-class functions', 'Interfaces', 'Concurrency', 'Functional options'], description: 'Learn Go\'s pragmatic approach: functions as first-class values, interfaces as contracts, goroutines for composition.' },
+                        { id: 'week19', title: 'Week 19: Scala (FP on JVM)', difficulty: 'advanced', topics: ['Case classes', 'Pattern matching', 'For-comprehensions', 'Type classes'], description: 'Bridge OOP/FP with Scala: case classes, pattern matching, and the Cats ecosystem.' },
+                        { id: 'week20', title: 'Week 20: Rust (FP + Systems)', difficulty: 'advanced', topics: ['Ownership', 'Enums as ADTs', 'Pattern matching', 'Error composition'], description: 'Rust enforces FP principles through ownership and immutability by default.' },
+                        { id: 'week21', title: 'Week 21: TypeScript (FP in Browser/Node)', difficulty: 'intermediate', topics: ['Discriminated unions', 'Higher-order functions', 'Effect libraries', 'Pipelines'], description: 'Enable full-stack FP with discriminated unions, fp-ts, and Effect.ts libraries.' },
+                        { id: 'week22', title: 'Week 22: Python/Java (Pragmatic Enterprise)', difficulty: 'intermediate', topics: ['Dataclasses', 'Functional discipline', 'Records & sealed classes', 'Immutability patterns'], description: 'Apply FP principles in non-FP languages through discipline, dataclasses, and immutability patterns.' }
+                    ]
+                },
+                {
+                    id: 'phase4',
+                    name: 'Phase 4: Decision Frameworks',
+                    description: 'Learn when to use FP and when to use pragmatic approaches',
+                    color: 'var(--color-phase-4)',
+                    weeks: [
+                        { id: 'week23-26', title: 'Week 23-26: Building Your Decision Matrix', difficulty: 'intermediate', topics: ['Complexity analysis', 'Team expertise', 'Performance constraints', 'Correctness requirements'], description: 'Create a decision matrix for your platform\'s services based on complexity, correctness, concurrency, team expertise, and performance constraints.' }
+                    ]
+                },
+                {
+                    id: 'phase5',
+                    name: 'Phase 5: Design System for Your Platform',
+                    description: 'Create Architecture Decision Records (ADRs) for your platform',
+                    color: 'var(--color-phase-5)',
+                    weeks: [
+                        { id: 'week27-30', title: 'Week 27-30: Building ADRs', difficulty: 'advanced', topics: ['ADR template', 'Error handling strategy', 'Domain modeling', 'Service contracts', 'Event architecture', 'Dependency injection'], description: 'Build your architecture decision records that translate FP principles into your platform\'s patterns.' }
+                    ]
+                }
+            ],
+            patterns: [
+                {
+                    id: 'domainModeling',
+                    title: 'Domain Modeling',
+                    difficulty: 'intermediate',
+                    suggestedWeeks: 2,
+                    topics: ['ADTs', 'Invariants', 'Type safety', 'Smart constructors', 'Invalid states'],
+                    description: `**Core Idea**: Use types to make invalid states unrepresentable.
+
+Instead of building validators around flexible data structures, design your types so only valid states are representable.
+
+**Why This Matters**:
+- The type system becomes your domain documentation
+- Illegal states are caught at compile time
+- Tests focus on behavior, not validation
+- Contracts between services are unambiguous
+
+**Example**: Order System
+\`\`\`
+type OrderStatus = Pending | Confirmed | Shipped | Delivered
+type Order = { id: OrderId; items: NonEmptyList<Item>; status: OrderStatus }
+// Invalid states are impossible to construct
+\`\`\`
+
+**Language Implementation Paths**:
+- **Haskell**: Native data declarations with smart constructors
+- **Rust**: Native enums as ADTs
+- **TypeScript**: Discriminated unions
+- **Go**: Composition with validation in constructors
+- **Python**: Dataclass unions (3.10+) or Pydantic models
+- **Java**: Sealed classes (Java 19+)`,
+                    references: [
+                        { type: 'book', title: 'Domain Modeling Made Functional', author: 'Scott Wlaschin', url: 'https://www.bookshop.org/books/domain-modeling-made-functional-tackle-software-complexity-with-domain-driven-design-and-f/9781680502549', readFirst: true, summary: 'Master ADT-based domain modeling and making illegal states unrepresentable' },
+                        { type: 'blog', title: 'Making Illegal States Unrepresentable', url: 'https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/', summary: 'Parse, don\'t validate: the key principle behind type-driven domain modeling' }
+                    ]
+                },
+                {
+                    id: 'errorHandling',
+                    title: 'Error Handling',
+                    difficulty: 'intermediate',
+                    suggestedWeeks: 2,
+                    topics: ['Result type', 'Effect composition', 'Error recovery', 'Distributed resilience'],
+                    description: `**Core Idea**: Treat errors as values, not exceptions.
+
+**Why This Matters**:
+- Errors are explicit and composable
+- Error paths are testable without mocking
+- Distributed system resilience becomes architectural
+- Error recovery strategies are first-class
+
+**Pattern**: Result<T, E>
+\`\`\`
+Result<T, E> = Ok(T) | Error(E)
+\`\`\`
+
+**Language Implementation Paths**:
+- **Rust**: Native Result<T, E> type
+- **Go**: (T, error) tuple returns
+- **Haskell**: Either e a or ExceptT
+- **TypeScript**: fp-ts Either or custom Result type
+- **Python**: Result libraries or Union types
+- **Java**: Sealed result types or Optional wrapping`,
+                    references: [
+                        { type: 'blog', title: 'Error Handling Philosophy', url: 'https://golang.org/doc/effective_go#errors', summary: 'Go\'s pragmatic error-as-value approach' }
+                    ]
+                },
+                {
+                    id: 'eventDriven',
+                    title: 'Event-Driven Architecture',
+                    difficulty: 'advanced',
+                    suggestedWeeks: 2,
+                    topics: ['Event sourcing', 'CQRS', 'Temporal queries', 'Event versioning', 'Eventual consistency'],
+                    description: `**Core Idea**: Events are immutable facts. Commands cause events. Services react to events.
+
+**Why This Matters**:
+- Loose coupling between services
+- Complete audit trail of all changes
+- Temporal queries possible (replay, time travel)
+- Easy to add new observers without modifying existing code
+
+**Pattern**:
+1. Command arrives: "CreateOrder"
+2. Validate against current state
+3. Emit event: "OrderCreated"
+4. Apply event to state
+5. Other services subscribe and react
+
+**Language Implementation Paths**:
+- **Kafka/RabbitMQ**: Language-agnostic event bus
+- **Event Store**: Specialized event database
+- **Custom**: Immutable event log + projection engines
+
+**Key Decisions**:
+- Event versioning strategy (forward/backward compatibility)
+- Synchronous vs. asynchronous propagation
+- Exactly-once delivery semantics`,
+                    references: [
+                        { type: 'blog', title: 'Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html', summary: 'Martin Fowler\'s comprehensive guide' },
+                        { type: 'blog', title: 'CQRS Pattern', url: 'https://martinfowler.com/bliki/CQRS.html', summary: 'Separating read and write models' }
+                    ]
+                },
+                {
+                    id: 'serviceContracts',
+                    title: 'Service Contracts',
+                    difficulty: 'intermediate',
+                    suggestedWeeks: 2,
+                    topics: ['Type-driven design', 'GraphQL', 'Protocol Buffers', 'Schema evolution', 'API versioning'],
+                    description: `**Core Idea**: Let types drive your API design, not the other way around.
+
+**Why This Matters**:
+- Contracts are explicit and machine-checkable
+- Changes to contracts are visible and managed
+- Code generation reduces boilerplate and errors
+- Versioning is deliberate, not ad-hoc
+
+**Approaches**:
+1. **GraphQL**: Client-driven queries, flexible schema
+2. **Protocol Buffers**: Schema-first, code generation
+3. **OpenAPI**: REST with type annotations
+
+**Example** (GraphQL):
+\`\`\`
+type Order {
+  id: ID!
+  items: [OrderItem!]!
+  total: Money!
+  status: OrderStatus!
+}
+
+enum OrderStatus { PENDING CONFIRMED SHIPPED DELIVERED }
+\`\`\`
+
+**Versioning Strategy**:
+- Never remove fields (add new ones, deprecate old)
+- Use union types for schema evolution
+- Make breaking changes explicit`,
+                    references: [
+                        { type: 'blog', title: 'GraphQL Best Practices', url: 'https://graphql.org/learn/', summary: 'GraphQL as functional API design' }
+                    ]
+                },
+                {
+                    id: 'dataStreams',
+                    title: 'Data Pipelines & Streams',
+                    difficulty: 'advanced',
+                    suggestedWeeks: 2,
+                    topics: ['Lazy evaluation', 'Composition', 'Backpressure', 'Windowing', 'State management'],
+                    description: `**Core Idea**: Streams are lazy, composable, functional by nature.
+
+**Why This Matters**:
+- Composition is natural (\`map\`, \`filter\`, \`fold\`)
+- Backpressure is handled compositionally
+- State management is explicit
+- Memory efficiency through laziness
+
+**Architecture Patterns**:
+1. **Lambda**: Batch layer + speed layer (real-time)
+2. **Kappa**: Stream-only (reprocess from beginning)
+3. **Micro-batching**: Batch multiple events for efficiency
+
+**Key Operations**:
+- \`map(transform)\`: Element-wise transformation
+- \`filter(predicate)\`: Element selection
+- \`window(duration)\`: Time-based grouping
+- \`fold(accumulator)\`: Stateful aggregation
+- \`flatMap(f)\`: Composition with nested streams
+
+**Language Implementation Paths**:
+- **Scala**: Spark Streaming, Akka Streams
+- **Python**: PySpark, Flink
+- **Java**: Flink, Kafka Streams
+- **Go**: Custom implementation or message queues
+- **Rust**: Tokio, custom async streams`,
+                    references: [
+                        { type: 'blog', title: 'The Lambda Architecture', url: 'https://lambda.sh/', summary: 'Batch and speed layers in modern data systems' }
+                    ]
+                }
+            ],
+            languages: [
+                {
+                    id: 'haskell',
+                    name: 'Haskell',
+                    tagline: 'The Purest Form',
+                    fpScore: '★★★★★',
+                    learningCurve: 'Steep',
+                    description: 'Haskell enforces pure functional programming through its type system. Every side effect is explicit.',
+                    keyFeatures: [
+                        'Powerful type system with type inference',
+                        'All functions are pure by default',
+                        'Monadic effects for side effects',
+                        'Lazy evaluation',
+                        'Pattern matching'
+                    ],
+                    when: 'High-assurance systems, DSLs, complex domain logic where correctness is critical',
+                    ecosystem: 'Scotty (web), Persistent (database), lens (optics)',
+                    references: [
+                        { type: 'book', title: 'Learn You a Haskell for Great Good!', url: 'http://learnyouahaskell.com/', summary: 'The friendly introduction to Haskell' }
+                    ]
+                },
+                {
+                    id: 'go',
+                    name: 'Go',
+                    tagline: 'Pragmatic Functional',
+                    fpScore: '★★★☆☆',
+                    learningCurve: 'Gentle',
+                    description: 'Go doesn\'t enforce FP but encourages it through simplicity. Functions are first-class, composition is natural.',
+                    keyFeatures: [
+                        'Functions as first-class values',
+                        'Interfaces for abstraction',
+                        'Goroutines and channels for concurrency',
+                        'Explicit error returns (not exceptions)',
+                        'Functional Options pattern'
+                    ],
+                    when: 'Concurrent systems, microservices, infrastructure tools where simplicity matters',
+                    ecosystem: 'Chi (web), sqlc (database), Functional Options pattern (Dave Cheney)',
+                    references: [
+                        { type: 'blog', title: 'Functional Options Pattern', author: 'Dave Cheney', url: 'https://dave.cheney.net/2014/10/17/functional-options-pattern', summary: 'Clean dependency injection in Go' }
+                    ]
+                },
+                {
+                    id: 'scala',
+                    name: 'Scala',
+                    tagline: 'FP on JVM',
+                    fpScore: '★★★★☆',
+                    learningCurve: 'Moderate',
+                    description: 'Scala bridges OOP and FP. You choose how much FP to use, but the language enables deep FP patterns.',
+                    keyFeatures: [
+                        'Case classes and sealed traits',
+                        'Pattern matching',
+                        'For-comprehensions (monadic composition)',
+                        'Type classes (implicits/given)',
+                        'Rich functional ecosystem (Cats, ZIO)'
+                    ],
+                    when: 'JVM shops, complex data processing, Spark pipelines where FP and performance matter',
+                    ecosystem: 'Cats (type classes), http4s (web), Spark (data), ZIO (effects)',
+                    references: []
+                },
+                {
+                    id: 'rust',
+                    name: 'Rust',
+                    tagline: 'FP + Systems',
+                    fpScore: '★★★★☆',
+                    learningCurve: 'Steep',
+                    description: 'Rust enforces FP principles through ownership and immutability by default. Performance + correctness.',
+                    keyFeatures: [
+                        'Enums as native ADTs',
+                        'Pattern matching',
+                        'Result<T, E> for error handling',
+                        'Ownership prevents data races',
+                        'Immutability by default',
+                        'Zero-cost abstractions'
+                    ],
+                    when: 'Performance-critical, safety-critical, systems programming where both FP and speed matter',
+                    ecosystem: 'Tokio (async), Axum (web), Serde (serialization)',
+                    references: []
+                },
+                {
+                    id: 'typescript',
+                    name: 'TypeScript',
+                    tagline: 'FP in Browser/Node',
+                    fpScore: '★★★☆☆',
+                    learningCurve: 'Moderate',
+                    description: 'TypeScript enables FP through discriminated unions and libraries like fp-ts and Effect.ts.',
+                    keyFeatures: [
+                        'Discriminated unions for ADTs',
+                        'Higher-order functions',
+                        'Effect libraries (fp-ts, Effect.ts)',
+                        'Pipelines and composition',
+                        'Type inference'
+                    ],
+                    when: 'Full-stack systems, API servers, frontend-heavy platforms where FP and JavaScript interop matter',
+                    ecosystem: 'fp-ts (type classes), Effect.ts (effects), Express (web)',
+                    references: []
+                },
+                {
+                    id: 'python',
+                    name: 'Python/Java',
+                    tagline: 'Pragmatic Enterprise',
+                    fpScore: '★★☆☆☆',
+                    learningCurve: 'Moderate',
+                    description: 'Applying FP in non-FP languages requires discipline, but modern versions have better support.',
+                    keyFeatures: [
+                        'Python: Dataclasses, Union types (3.10+), functional patterns',
+                        'Java: Records (16+), Sealed classes (19+), Streams API',
+                        'Immutability through discipline',
+                        'Pure function design patterns'
+                    ],
+                    when: 'Legacy systems, ML pipelines, existing large codebases where you\'re fighting the language',
+                    ecosystem: 'Python: Pydantic, FastAPI | Java: Spring Boot, records, sealed classes',
+                    references: []
+                }
+            ]
+        };
+
+        let progress = loadProgress();
+
+        // Initialize progress if needed
+        if (!progress.completedItems) progress.completedItems = [];
+
+        // Render functions
+        function renderPhasesView() {
+            let html = '';
+            curriculum.phases.forEach(phase => {
+                html += `
+                    <div class="section">
+                        <div class="section-title">
+                            <div class="section-color" style="background: ${phase.color};"></div>
+                            ${phase.name}
+                        </div>
+                        <p style="color: var(--color-text-muted); margin-bottom: 20px;">${phase.description}</p>
+                        <div id="phase-${phase.id}">
+                            ${phase.weeks.map((week, idx) => renderWeekCard(week, phase.color, phase.id)).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('phasesContent').innerHTML = html;
+            attachEventListeners();
+        }
+
+        function renderWeekCard(week, phaseColor, phaseId) {
+            const isCompleted = progress.completedItems.includes(week.id);
+            return `
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div style="flex: 1;">
+                            <div class="card-title">${week.title}</div>
+                            <div class="card-meta">
+                                <span class="difficulty-badge ${week.difficulty}">${week.difficulty}</span>
+                                <span style="margin-left: 8px; color: var(--color-text-muted);">${week.topics.join(' • ')}</span>
+                            </div>
+                        </div>
+                        <div class="card-controls">
+                            <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''}
+                                onclick="toggleCompletion('${week.id}', event); event.stopPropagation();">
+                            <button class="card-toggle">▶</button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-body">
+                            <div style="white-space: pre-wrap;">${week.description}</div>
+                            ${week.references && week.references.length > 0 ? renderReferences(week.references) : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPatternsView() {
+            let html = '';
+            curriculum.patterns.forEach(pattern => {
+                html += `
+                    <div class="section">
+                        <div class="section-title">
+                            <div class="section-color" style="background: var(--color-phase-2);"></div>
+                            ${pattern.title}
+                        </div>
+                        <p style="color: var(--color-text-muted); margin-bottom: 8px;"><strong>Difficulty:</strong> ${pattern.difficulty} • <strong>Suggested:</strong> ${pattern.suggestedWeeks} weeks</p>
+                        <div class="card">
+                            <div class="card-header" onclick="toggleCard(this)">
+                                <div style="flex: 1;">
+                                    <div class="card-title">${pattern.title}</div>
+                                    <div class="card-meta">${pattern.topics.join(' • ')}</div>
+                                </div>
+                                <div class="card-controls">
+                                    <input type="checkbox" class="checkbox" ${progress.completedItems.includes(pattern.id) ? 'checked' : ''}
+                                        onclick="toggleCompletion('${pattern.id}', event); event.stopPropagation();">
+                                    <button class="card-toggle">▶</button>
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-body">
+                                    <div style="white-space: pre-wrap;">${pattern.description}</div>
+                                    ${pattern.references && pattern.references.length > 0 ? renderReferences(pattern.references) : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('patternsContent').innerHTML = html;
+            attachEventListeners();
+        }
+
+        function renderLanguagesView() {
+            let html = `<div class="tabs" id="languageTabs">`;
+            curriculum.languages.forEach((lang, idx) => {
+                html += `<button class="tab ${idx === 0 ? 'active' : ''}" onclick="switchLanguageTab(${idx})">${lang.name}</button>`;
+            });
+            html += `</div>`;
+
+            curriculum.languages.forEach((lang, idx) => {
+                html += `
+                    <div class="tab-content ${idx === 0 ? 'active' : ''}" id="lang-${lang.id}">
+                        <div class="section">
+                            <div class="section-title">
+                                <div class="section-color" style="background: var(--color-phase-3);"></div>
+                                ${lang.name}: ${lang.tagline}
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 8px; font-size: 13px; color: var(--color-text-muted); text-transform: uppercase;">FP Score</div>
+                                    <div style="font-size: 18px; margin-bottom: 12px;">${lang.fpScore}</div>
+
+                                    <div style="font-weight: 600; margin-bottom: 8px; font-size: 13px; color: var(--color-text-muted); text-transform: uppercase;">Learning Curve</div>
+                                    <div>${lang.learningCurve}</div>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 8px; font-size: 13px; color: var(--color-text-muted); text-transform: uppercase;">When to Use</div>
+                                    <div style="font-size: 13px;">${lang.when}</div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header" onclick="toggleCard(this)">
+                                    <div style="flex: 1;">
+                                        <div class="card-title">Overview & Key Features</div>
+                                    </div>
+                                    <button class="card-toggle">▶</button>
+                                </div>
+                                <div class="card-content">
+                                    <div class="card-body">
+                                        <p>${lang.description}</p>
+                                        <h4 style="margin-top: 16px; margin-bottom: 8px; font-weight: 600;">Key Features</h4>
+                                        <ul style="margin-left: 20px;">
+                                            ${lang.keyFeatures.map(f => `<li>${f}</li>`).join('')}
+                                        </ul>
+                                        <h4 style="margin-top: 16px; margin-bottom: 8px; font-weight: 600;">Ecosystem</h4>
+                                        <p style="font-size: 13px;">${lang.ecosystem}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${lang.references && lang.references.length > 0 ? `
+                                <div class="card" style="margin-top: 16px;">
+                                    <div class="card-header" onclick="toggleCard(this)">
+                                        <div style="flex: 1;">
+                                            <div class="card-title">References</div>
+                                        </div>
+                                        <button class="card-toggle">▶</button>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="card-body">
+                                            ${renderReferences(lang.references)}
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('languagesContent').innerHTML = html;
+            attachEventListeners();
+        }
+
+        function renderReferences(references) {
+            if (!references || references.length === 0) return '';
+
+            const grouped = {
+                book: references.filter(r => r.type === 'book'),
+                paper: references.filter(r => r.type === 'paper'),
+                blog: references.filter(r => r.type === 'blog')
+            };
+
+            let html = '<div class="references">';
+
+            if (grouped.book.length > 0) {
+                html += '<h4>📖 Books</h4>';
+                grouped.book.forEach(ref => {
+                    html += `
+                        <div class="reference-item">
+                            ${ref.readFirst ? '<span class="reference-badge read-first">READ FIRST</span>' : ''}
+                            <strong>${ref.title}</strong> by ${ref.author}
+                            ${ref.url ? `<a href="${ref.url}" target="_blank" class="reference-link">→ Link</a>` : ''}
+                            ${ref.summary ? `<div style="margin-top: 4px; color: var(--color-text-muted);">${ref.summary}</div>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            if (grouped.paper.length > 0) {
+                html += '<h4 style="margin-top: 12px;">📄 Papers & Articles</h4>';
+                grouped.paper.forEach(ref => {
+                    html += `
+                        <div class="reference-item">
+                            <strong>${ref.title}</strong>
+                            ${ref.url ? `<a href="${ref.url}" target="_blank" class="reference-link">→ Link</a>` : ''}
+                            ${ref.summary ? `<div style="margin-top: 4px; color: var(--color-text-muted);">${ref.summary}</div>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            if (grouped.blog.length > 0) {
+                html += '<h4 style="margin-top: 12px;">🔗 Blogs & Resources</h4>';
+                grouped.blog.forEach(ref => {
+                    html += `
+                        <div class="reference-item">
+                            <strong>${ref.title}</strong>
+                            ${ref.author ? ` by ${ref.author}` : ''}
+                            ${ref.url ? `<a href="${ref.url}" target="_blank" class="reference-link">→ Link</a>` : ''}
+                            ${ref.summary ? `<div style="margin-top: 4px; color: var(--color-text-muted);">${ref.summary}</div>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        function performSearch(query) {
+            if (!query.trim()) {
+                document.getElementById('searchResults').innerHTML = '';
+                return;
+            }
+
+            const q = query.toLowerCase();
+            const results = [];
+
+            // Search in phases and weeks
+            curriculum.phases.forEach(phase => {
+                phase.weeks.forEach(week => {
+                    if (week.title.toLowerCase().includes(q) ||
+                        week.topics.some(t => t.toLowerCase().includes(q)) ||
+                        week.description.toLowerCase().includes(q)) {
+                        results.push({
+                            type: 'week',
+                            id: week.id,
+                            title: week.title,
+                            subtitle: phase.name,
+                            difficulty: week.difficulty,
+                            content: week.description,
+                            phaseColor: phase.color
+                        });
+                    }
+                });
+            });
+
+            // Search in patterns
+            curriculum.patterns.forEach(pattern => {
+                if (pattern.title.toLowerCase().includes(q) ||
+                    pattern.topics.some(t => t.toLowerCase().includes(q)) ||
+                    pattern.description.toLowerCase().includes(q)) {
+                    results.push({
+                        type: 'pattern',
+                        id: pattern.id,
+                        title: pattern.title,
+                        difficulty: pattern.difficulty,
+                        content: pattern.description,
+                        phaseColor: 'var(--color-phase-2)'
+                    });
+                }
+            });
+
+            // Search in languages
+            curriculum.languages.forEach(lang => {
+                if (lang.name.toLowerCase().includes(q) ||
+                    lang.tagline.toLowerCase().includes(q) ||
+                    lang.keyFeatures.some(f => f.toLowerCase().includes(q)) ||
+                    lang.description.toLowerCase().includes(q)) {
+                    results.push({
+                        type: 'language',
+                        id: lang.id,
+                        title: lang.name,
+                        subtitle: lang.tagline,
+                        content: lang.description,
+                        phaseColor: 'var(--color-phase-3)'
+                    });
+                }
+            });
+
+            let html = '';
+            if (results.length === 0) {
+                html = '<div style="padding: 40px 20px; text-align: center; color: var(--color-text-muted);">No results found for "' + query + '"</div>';
+            } else {
+                html = results.map(result => `
+                    <div class="card" style="cursor: pointer;" onclick="searchResultClick('${result.type}', '${result.id}')">
+                        <div class="card-header">
+                            <div style="flex: 1;">
+                                <div class="card-title">${result.title}</div>
+                                ${result.subtitle ? `<div class="card-meta">${result.subtitle}</div>` : ''}
+                                ${result.difficulty ? `<div class="card-meta"><span class="difficulty-badge ${result.difficulty}">${result.difficulty}</span></div>` : ''}
+                            </div>
+                        </div>
+                        <div class="card-body" style="border-top: none; padding-top: 0;">
+                            <p style="font-size: 13px; color: var(--color-text-muted);">${result.content.substring(0, 200)}...</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('searchResults').innerHTML = html;
+        }
+
+        function searchResultClick(type, id) {
+            // Could navigate to the item or just select it
+            console.log('Search result clicked:', type, id);
+        }
+
+        // UI Functions
+        function setView(view) {
+            // Hide all views
+            document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+
+            // Show selected view
+            document.getElementById(view + '-view').classList.remove('hidden');
+
+            // Update active button
+            document.querySelectorAll('.view-btn, .nav-link').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll(`[onclick="setView('${view}')"]`).forEach(btn => {
+                btn.classList.add('active');
+            });
+
+            // Render content if needed
+            if (view === 'phases') renderPhasesView();
+            else if (view === 'patterns') renderPatternsView();
+            else if (view === 'languages') renderLanguagesView();
+
+            updateProgressDisplay();
+        }
+
+        function toggleCard(header) {
+            const content = header.nextElementSibling;
+            content.classList.toggle('expanded');
+
+            const toggle = header.querySelector('.card-toggle');
+            if (toggle) {
+                toggle.textContent = content.classList.contains('expanded') ? '▼' : '▶';
+            }
+        }
+
+        function toggleCompletion(id, event) {
+            event.stopPropagation();
+            const checkbox = event.target;
+
+            if (checkbox.checked) {
+                if (!progress.completedItems.includes(id)) {
+                    progress.completedItems.push(id);
+                }
+            } else {
+                progress.completedItems = progress.completedItems.filter(item => item !== id);
+            }
+
+            saveProgress();
+            updateProgressDisplay();
+        }
+
+        function switchLanguageTab(index) {
+            document.querySelectorAll('#languageTabs .tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.tab-content').forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+        }
+
+        function updateProgressDisplay() {
+            const completed = progress.completedItems.length;
+            const total = 30; // 30 weeks total
+            const percent = Math.round((completed / total) * 100);
+
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('completedCount').textContent = completed;
+
+            // Update sidebar progress
+            let phaseProgressHtml = '';
+            curriculum.phases.forEach(phase => {
+                const phaseWeeks = phase.weeks.length;
+                const phaseCompleted = phase.weeks.filter(w => progress.completedItems.includes(w.id)).length;
+                const phasePercent = phaseWeeks > 0 ? Math.round((phaseCompleted / phaseWeeks) * 100) : 0;
+                phaseProgressHtml += `<div style="margin-bottom: 6px; font-size: 12px;">
+                    <div>${phase.name.replace('Phase ', 'P')}: ${phasePercent}%</div>
+                </div>`;
+            });
+            document.getElementById('phaseProgress').innerHTML = phaseProgressHtml;
+            document.getElementById('overallPercent').textContent = percent + '%';
+        }
+
+        function attachEventListeners() {
+            // Auto-open cards for first load
+            const firstCards = document.querySelectorAll('.card-header');
+            if (firstCards.length > 0 && firstCards[0].nextElementSibling.classList.contains('card-content')) {
+                // Could auto-expand first card if desired
+            }
+        }
+
+        // Progress persistence
+        function saveProgress() {
+            localStorage.setItem('fpLearningProgress', JSON.stringify(progress));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('fpLearningProgress');
+            return saved ? JSON.parse(saved) : { completedItems: [], lastUpdated: new Date().toISOString() };
+        }
+
+        function exportProgress() {
+            const data = JSON.stringify(progress, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fp-learning-progress-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure? This will clear all completed items.')) {
+                progress.completedItems = [];
+                saveProgress();
+                updateProgressDisplay();
+
+                // Uncheck all checkboxes
+                document.querySelectorAll('.checkbox').forEach(cb => cb.checked = false);
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            updateProgressDisplay();
+            setView('overview');
+        });
+    </script>
+</body>
+</html>
